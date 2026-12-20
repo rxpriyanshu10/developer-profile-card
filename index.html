@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Priyanshu Rajput, software engineer in Jabalpur, India.">
+  <title>Priyanshu Rajput · Software Engineer</title>
+  <script>
+    // Apply a saved preference before the first paint.
+    try {
+      const saved = localStorage.getItem('pr-profile-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch { /* The system preference still works when storage is unavailable. */ }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #efedf5;
+      --halo: #fff;
+      --dot: #51487217;
+      --paper: #fff;
+      --surface: #f8f7fb;
+      --ink: #211d2e;
+      --muted: #575266;
+      --line: #e8e4ef;
+      --control-border: #d5cfdf;
+      --accent: #6241bc;
+      --accent-wash: #f0eafb;
+      --button: #5835b2;
+      --button-hover: #492a98;
+      --green: #256344;
+      --green-bg: #edf7f0;
+      --green-dot: #378650;
+      --react: #20586c;
+      --react-bg: #edf7fb;
+      --node: #386141;
+      --node-bg: #eff6eb;
+      --postgres: #424d81;
+      --postgres-bg: #f0f0fa;
+      --shadow: 0 24px 60px -25px #33264f50, 0 3px 8px #33264f0b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) { color-scheme: dark; }
+    }
+
+    :root[data-theme="dark"] { color-scheme: dark; }
+
+    /* light-dark() keeps the theme in sync with the browser's color scheme. */
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --canvas: light-dark(#efedf5, #15131c);
+        --halo: light-dark(#fff, #252035);
+        --dot: light-dark(#51487217, #c4b1f521);
+        --paper: light-dark(#fff, #211e2b);
+        --surface: light-dark(#f8f7fb, #262232);
+        --ink: light-dark(#211d2e, #f4f0fb);
+        --muted: light-dark(#575266, #bcb3ca);
+        --line: light-dark(#e8e4ef, #373044);
+        --control-border: light-dark(#d5cfdf, #574b69);
+        --accent: light-dark(#6241bc, #c8afff);
+        --accent-wash: light-dark(#f0eafb, #332749);
+        --button: light-dark(#5835b2, #bda0fc);
+        --button-hover: light-dark(#492a98, #cdb8ff);
+        --button-ink: light-dark(#fff, #211333);
+        --green: light-dark(#256344, #a1dcb1);
+        --green-bg: light-dark(#edf7f0, #24392f);
+        --green-dot: light-dark(#378650, #77cb93);
+        --react: light-dark(#20586c, #a5d9ed);
+        --react-bg: light-dark(#edf7fb, #233540);
+        --node: light-dark(#386141, #b8dba8);
+        --node-bg: light-dark(#eff6eb, #29392d);
+        --postgres: light-dark(#424d81, #c0c8ff);
+        --postgres-bg: light-dark(#f0f0fa, #30334c);
+        --shadow: 0 24px 60px -25px light-dark(#33264f50, #000b), 0 3px 8px light-dark(#33264f0b, #0004);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 0;
+      background: radial-gradient(ellipse at 50% 43%, var(--halo), transparent 68%), var(--canvas);
+      color: var(--ink);
+      font: 400 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    .page {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 26px 16px;
+      background-image: radial-gradient(circle, var(--dot) 0.7px, transparent 0.95px);
+      background-size: 21px 21px;
+    }
+
+    .shell {
+      --card-padding: 28px;
+      width: min(100%, 464px);
+      min-width: 0;
+    }
+
+    .toolbar { position: absolute; z-index: 1; inset: 23px var(--card-padding) auto auto; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .theme-toggle {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--accent);
+      transition: background-color 180ms, border-color 180ms;
+    }
+
+    .theme-toggle .icon { grid-area: 1 / 1; transition: transform 280ms, opacity 200ms; }
+    .sun { opacity: 0; transform: rotate(-70deg) scale(.55); }
+    .theme-toggle[aria-pressed="true"] .moon { opacity: 0; transform: rotate(70deg) scale(.55); }
+    .theme-toggle[aria-pressed="true"] .sun { opacity: 1; transform: none; }
+
+    .scene { position: relative; perspective: 1400px; }
+    .card {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 540ms cubic-bezier(.22, .72, .26, 1);
+    }
+
+    .card[data-flipped="true"], .back { transform: rotateY(180deg); }
+
+    .face {
+      grid-area: 1 / 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      backface-visibility: hidden;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .profile { padding: 24px var(--card-padding) 22px; }
+    .profile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-right: 54px; }
+    .monogram { flex: none; display: block; width: 72px; height: 72px; filter: drop-shadow(0 5px 8px #4a29973a); }
+
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 7px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: .75rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .availability::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--green-dot); }
+    h1, h2, p { margin: 0; }
+    h1 { margin-top: 17px; font-size: clamp(1.875rem, 1.45rem + 2vw, 2.625rem); font-weight: 740; letter-spacing: -.052em; line-height: 1.08; }
+    .role { margin-top: 5px; color: var(--accent); font-size: .97rem; font-weight: 680; }
+    .bio { margin-top: 12px; max-width: 45ch; color: var(--muted); font-size: .96rem; line-height: 1.55; text-wrap: pretty; }
+
+    .details {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 17px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 550;
+    }
+
+    .details > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .details .icon { width: 15px; height: 15px; }
+    time { font-variant-numeric: tabular-nums; }
+
+    .skills-region { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .skills-heading { margin-bottom: 3px; color: var(--muted); font-size: .78rem; font-weight: 650; }
+
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .skill {
+      position: relative;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--skill-ink);
+      background: transparent;
+      font-size: .75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .skill::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 4px 0;
+      border: 1px solid transparent;
+      border-radius: inherit;
+      background: var(--skill-bg);
+      transition: border-color 160ms;
+    }
+
+    .skill .icon { width: 15px; height: 15px; }
+    .skill .chevron { width: 10px; height: 10px; transition: transform 200ms; }
+    .skill[aria-expanded="true"]::before { border-color: var(--skill-ink); }
+    .skill[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .react { --skill-ink: var(--react); --skill-bg: var(--react-bg); }
+    .node { --skill-ink: var(--node); --skill-bg: var(--node-bg); }
+    .postgres { --skill-ink: var(--postgres); --skill-bg: var(--postgres-bg); }
+
+    .skill-details { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 220ms ease, opacity 180ms ease; }
+    .skills-region[data-open="true"] .skill-details { grid-template-rows: 1fr; opacity: 1; }
+    .skill-details-inner { display: grid; min-height: 0; overflow: hidden; }
+
+    /* The previews share a grid area so changing projects keeps the panel height steady. */
+    .project-preview {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      visibility: hidden;
+      margin-top: 7px;
+      padding: 10px 11px 5px;
+      border-inline-start: 2px solid var(--skill-ink);
+      border-radius: 0 9px 9px 0;
+      background: var(--surface);
+    }
+
+    .project-preview[data-active] { visibility: visible; }
+    .project-name { margin: 0; font-size: .94rem; font-weight: 720; line-height: 1.35; }
+    .project-description { margin: 3px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; text-wrap: pretty; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 0 5px; margin: auto -5px 0; padding-top: 2px; }
+    .project-links .control { padding-inline: 6px; color: var(--accent); font-size: .78rem; }
+    .project-links .icon { width: 15px; height: 15px; }
+
+    .actions {
+      display: grid;
+      gap: 5px;
+      margin-top: auto;
+      padding: 13px var(--card-padding) 8px;
+      border-top: 1px solid var(--line);
+      border-radius: 0 0 25px 25px;
+      background: var(--surface);
+    }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-row.secondary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+
+    .control {
+      min-width: 0;
+      min-height: 44px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      font-size: .82rem;
+      font-weight: 690;
+      text-align: center;
+      transition: background-color 160ms, color 160ms, border-color 160ms, transform 160ms;
+    }
+
+    .primary { background: var(--button); color: var(--button-ink, #fff); }
+    .outline { background: var(--paper); border-color: var(--control-border); }
+    .quiet { color: var(--muted); }
+    .secondary .control { padding-inline: 4px; white-space: nowrap; }
+    .secondary .icon { width: 16px; height: 16px; }
+    .control:active { transform: translateY(1px); }
+    .copy[data-copied="true"] { color: var(--green); background: var(--green-bg); border-color: transparent; }
+
+    @media (hover: hover) {
+      .primary:hover { background: var(--button-hover); }
+      .outline:hover, .quiet:hover, .theme-toggle:hover { background: var(--accent-wash); color: var(--accent); }
+      .project-links .control:hover { background: var(--accent-wash); }
+      .skill:hover::before { border-color: var(--skill-ink); }
+    }
+
+    .copy-fallback { display: grid; gap: 4px; color: var(--muted); font-size: .78rem; }
+    .copy-fallback[hidden], .copy .icon[hidden] { display: none; }
+    .copy-fallback input { width: 100%; min-height: 36px; padding: 5px 8px; border: 1px solid var(--control-border); border-radius: 7px; color: var(--ink); background: var(--paper); font: inherit; }
+
+    .back { align-items: center; justify-content: center; gap: 12px; padding: 72px 20px 22px; text-align: center; }
+    .back h2 { font-size: 1.7rem; letter-spacing: -.045em; line-height: 1.15; }
+    .back p { color: var(--muted); font-size: .88rem; }
+    .qr-tile { width: min(100%, 202px); aspect-ratio: 1; padding: 6px; border: 1px solid var(--control-border); border-radius: 15px; background: #fff; }
+    .qr-tile svg { width: 100%; height: 100%; display: block; }
+    .qr-tile[hidden] { display: none; }
+    .share-link { max-width: 100%; color: var(--accent); overflow-wrap: anywhere; }
+    .return { margin-top: 3px; padding-inline: 13px; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (max-width: 400px) {
+      .page { padding-inline: 12px; }
+      .shell { --card-padding: 16px; }
+      .monogram { width: 66px; height: 66px; }
+      .skills { gap: 4px; }
+      .skill { gap: 3px; padding-inline: 4px; }
+      .skill .icon { width: 13px; height: 13px; }
+      .skill .chevron { width: 9px; height: 9px; }
+    }
+
+    @media (max-width: 350px) {
+      .availability { gap: 5px; padding-inline: 7px; font-size: .72rem; }
+      .skill { gap: 2px; padding-inline: 3px; }
+      .action-row:not(.secondary) .control { gap: 5px; padding-inline: 5px; white-space: nowrap; }
+      .secondary .control { flex-direction: column; gap: 2px; min-height: 48px; padding-block: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .card[data-flipped="true"], .back { transform: none; }
+      .face[inert] { visibility: hidden; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="monogram-fill" x2="1" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#7952d2"/>
+        <stop offset="1" stop-color="#432783"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-react" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></symbol>
+    <symbol id="i-node" viewBox="0 0 24 24"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7L12 2Z"/><path d="M9 15v-6l6 6V9"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" stroke-width="2.5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9m7 0v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.58 9.58 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r=".8" fill="currentColor" stroke="none"/><path d="M8 11v5m4 0v-5m0 2a2 2 0 1 1 4 0v3"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h3v3m-6 0v-3m6-6v1m-9-1h1"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  </svg>
+
+  <main class="page">
+    <div class="shell">
+      <div class="scene">
+        <div class="toolbar">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Toggle dark theme">
+            <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+            <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          </button>
+        </div>
+        <article class="card" id="card" aria-label="Priyanshu Rajput’s profile card" data-flipped="false">
+          <div class="face front" id="profile-front">
+            <div class="profile">
+              <div class="profile-head">
+                <svg class="monogram" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+                  <rect x=".5" y=".5" width="75" height="75" rx="19" fill="url(#monogram-fill)" stroke="#8f71d0"/>
+                  <rect x="5.5" y="5.5" width="65" height="65" rx="15" fill="none" stroke="#fff" opacity=".19"/>
+                  <path d="M22 53V24h12a8 8 0 0 1 0 16H22M42 53V24h7a8 8 0 0 1 0 16h-7l14 13" fill="none" stroke="#f8f3ff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="availability">Available for work</span>
+              </div>
+              <h1>Priyanshu Rajput</h1>
+              <p class="role">Software Engineer</p>
+              <p class="bio">I build full-stack products, AI agents and workflow automations that simplify everyday work.</p>
+              <div class="details">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Jabalpur, India</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><time id="india-time" aria-label="Local time in India">IST</time></span>
+              </div>
+              <div class="skills-region" id="skills-region">
+                <h2 class="skills-heading" id="skills-heading">Projects by skill</h2>
+                <ul class="skills" aria-labelledby="skills-heading">
+                  <li><button class="skill react" type="button" aria-expanded="false" aria-controls="react-project">
+                    <svg class="icon" aria-hidden="true"><use href="#i-react"/></svg>React<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button></li>
+                  <li><button class="skill node" type="button" aria-expanded="false" aria-controls="node-project">
+                    <svg class="icon" aria-hidden="true"><use href="#i-node"/></svg>Node.js<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button></li>
+                  <li><button class="skill postgres" type="button" aria-expanded="false" aria-controls="postgres-project">
+                    <svg class="icon" aria-hidden="true"><use href="#i-database"/></svg>PostgreSQL<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button></li>
+                </ul>
+                <div class="skill-details" id="skill-details" inert>
+                  <div class="skill-details-inner">
+                    <section class="project-preview react" id="react-project" aria-labelledby="hivecode-title">
+                      <h3 class="project-name" id="hivecode-title">HiveCode</h3>
+                      <p class="project-description">A real-time collaborative code editor built with React and Socket.IO, supporting multi-user code synchronisation and multiple programming languages.</p>
+                      <div class="project-links">
+                        <a class="control" href="https://github.com/rxpriyanshu10/HiveCode" target="_blank" rel="noopener noreferrer" aria-label="HiveCode on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+                      </div>
+                    </section>
+                    <section class="project-preview node" id="node-project" aria-labelledby="alcovia-title">
+                      <h3 class="project-name" id="alcovia-title">Alcovia AI Tools</h3>
+                      <p class="project-description">A backend service providing structured tools for AI assistants with validation and privacy safeguards.</p>
+                      <div class="project-links">
+                        <a class="control" href="https://github.com/rxpriyanshu10/Alcovia-ai-tools" target="_blank" rel="noopener noreferrer" aria-label="Alcovia AI Tools on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+                      </div>
+                    </section>
+                    <section class="project-preview postgres" id="postgres-project" aria-labelledby="eventline-title">
+                      <h3 class="project-name" id="eventline-title">Eventline</h3>
+                      <p class="project-description">An event booking system implementing transactional workflows and relational database constraints using PostgreSQL and Prisma.</p>
+                      <div class="project-links">
+                        <a class="control" href="https://github.com/rxpriyanshu10/event-ticket-booking-system" target="_blank" rel="noopener noreferrer" aria-label="Eventline on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+                        <a class="control" href="https://eventline-frontend-demo.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Live demo of Eventline"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>Live demo</a>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="action-row">
+                <button class="control primary" id="save-contact" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save contact</button>
+                <button class="control outline copy" id="copy-email" type="button">
+                  <svg class="icon" id="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                  <svg class="icon" id="copied-icon" aria-hidden="true" hidden><use href="#i-check"/></svg>
+                  <span id="copy-label">Copy email</span>
+                </button>
+              </div>
+              <div class="copy-fallback" id="copy-fallback" hidden>
+                <label for="manual-email">Clipboard unavailable. Copy this address manually.</label>
+                <input id="manual-email" type="text" readonly>
+              </div>
+              <div class="action-row secondary">
+                <a class="control quiet" id="github-link" href="https://github.com/rxpriyanshu10" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+                <a class="control quiet" id="linkedin-link" href="https://www.linkedin.com/in/priyanshusrajput" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
+                <button class="control quiet" id="show-share" type="button" aria-controls="profile-back"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>Share profile</button>
+              </div>
+            </div>
+          </div>
+          <section class="face back" id="profile-back" aria-labelledby="share-title" inert>
+            <h2 id="share-title">Share profile</h2>
+            <p id="share-description">Scan with your phone’s camera to open the profile.</p>
+            <div class="qr-tile" id="qr-tile" hidden>
+              <svg id="qr" role="img" aria-label="QR code for the profile link" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#21172e"/></svg>
+            </div>
+            <a class="control share-link" id="share-link" target="_blank" rel="noopener noreferrer">Open profile link</a>
+            <button class="control outline return" id="show-profile" type="button" aria-controls="profile-front"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back to profile</button>
+          </section>
+        </article>
+      </div>
+      <p class="sr-only" id="status" role="status"></p>
+    </div>
+  </main>
+  <script>
+    'use strict';
+
+    // Leave shareUrl blank to use the hosted page URL.
+    const contact = {
+      email: 'priyanshurajput178@gmail.com',
+      shareUrl: '',
+      givenName: 'Priyanshu',
+      familyName: 'Rajput',
+      title: 'Software Engineer',
+      city: 'Jabalpur',
+      country: 'India',
+    };
+
+    const byId = id => document.getElementById(id);
+    const root = document.documentElement;
+    const themeButton = byId('theme-toggle');
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const github = byId('github-link').href;
+    const encoder = new TextEncoder();
+
+    const skillsRegion = byId('skills-region');
+    const skillDetails = byId('skill-details');
+    const skillButtons = [...skillsRegion.querySelectorAll('.skill')];
+    let activeSkill = null;
+
+    function toggleSkill(button) {
+      const next = button === activeSkill ? null : button;
+      for (const skill of skillButtons) {
+        skill.setAttribute('aria-expanded', String(skill === next));
+        // Keep the current preview visible while its container collapses.
+        if (next) byId(skill.getAttribute('aria-controls')).toggleAttribute('data-active', skill === next);
+      }
+      skillsRegion.dataset.open = String(Boolean(next));
+      skillDetails.inert = !next;
+      activeSkill = next;
+    }
+
+    for (const button of skillButtons) {
+      button.addEventListener('click', () => toggleSkill(button));
+    }
+
+    skillsRegion.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && activeSkill) {
+        activeSkill.focus({ preventScroll: true });
+        toggleSkill(activeSkill);
+      }
+    });
+
+    function syncThemeButton() {
+      const theme = root.dataset.theme || (systemTheme.matches ? 'dark' : 'light');
+      themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+
+    syncThemeButton();
+    systemTheme.addEventListener('change', syncThemeButton);
+    themeButton.addEventListener('click', () => {
+      const theme = themeButton.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+      root.dataset.theme = theme;
+      try { localStorage.setItem('pr-profile-theme', theme); } catch { /* Keep the change for this visit. */ }
+      syncThemeButton();
+    });
+
+    const indiaClock = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+    const clock = byId('india-time');
+
+    function updateClock() {
+      const now = new Date();
+      const displayed = `${indiaClock.format(now).toUpperCase()} IST`;
+      if (clock.textContent === displayed) return;
+      clock.textContent = displayed;
+      clock.dateTime = now.toISOString();
+      clock.setAttribute('aria-label', `${displayed}, local time in India`);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    document.addEventListener('visibilitychange', updateClock);
+
+    function announce(message) { byId('status').textContent = message; }
+
+    function escapeVCard(value) {
+      return value.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/[,;]/g, '\\$&');
+    }
+
+    function foldVCardLine(line) {
+      let folded = '';
+      let width = 0;
+      for (const character of line) {
+        const bytes = encoder.encode(character).length;
+        if (width + bytes > 75) {
+          folded += '\r\n ';
+          width = 1;
+        }
+        folded += character;
+        width += bytes;
+      }
+      return folded;
+    }
+
+    byId('save-contact').addEventListener('click', () => {
+      const { givenName, familyName, title, email, city, country } = contact;
+      const cardText = [
+        'BEGIN:VCARD', 'VERSION:3.0',
+        `N:${escapeVCard(familyName)};${escapeVCard(givenName)};;;`,
+        `FN:${escapeVCard(`${givenName} ${familyName}`)}`,
+        `TITLE:${escapeVCard(title)}`,
+        `EMAIL;TYPE=INTERNET,WORK:${escapeVCard(email)}`,
+        `ADR;TYPE=WORK:;;;${escapeVCard(city)};;;${escapeVCard(country)}`,
+        `URL:${github}`, 'END:VCARD', '',
+      ].map(foldVCardLine).join('\r\n');
+
+      const downloadUrl = URL.createObjectURL(new Blob([cardText], { type: 'text/vcard;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = 'priyanshu-rajput.vcf';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      announce('Contact download started.');
+    });
+
+    const copyButton = byId('copy-email');
+    const fallback = byId('copy-fallback');
+    const manualEmail = byId('manual-email');
+    let copyTimer;
+
+    function setCopied(copied) {
+      copyButton.dataset.copied = String(copied);
+      byId('copy-label').textContent = copied ? 'Copied!' : 'Copy email';
+      byId('copy-icon').toggleAttribute('hidden', copied);
+      byId('copied-icon').toggleAttribute('hidden', !copied);
+    }
+
+    function copyFromInput() {
+      fallback.hidden = false;
+      manualEmail.value = contact.email;
+      manualEmail.focus({ preventScroll: true });
+      manualEmail.select();
+      try { return document.execCommand('copy'); } catch { return false; }
+    }
+
+    copyButton.addEventListener('click', async () => {
+      clearTimeout(copyTimer);
+      try {
+        await navigator.clipboard.writeText(contact.email);
+      } catch {
+        if (!copyFromInput()) {
+          setCopied(false);
+          announce('Clipboard unavailable. The email address is selected for manual copying.');
+          return;
+        }
+      }
+      if (document.activeElement === manualEmail) copyButton.focus({ preventScroll: true });
+      fallback.hidden = true;
+      setCopied(true);
+      announce('Email address copied.');
+      copyTimer = setTimeout(() => setCopied(false), 2200);
+    });
+
+    function getShareUrl() {
+      const isLocalPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+      const hostedUrl = isLocalPreview ? '' : `${location.origin}${location.pathname}`;
+      for (const candidate of [contact.shareUrl.trim(), hostedUrl]) {
+        try {
+          const url = new URL(candidate);
+          if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+        } catch { /* A local file has no public URL. */ }
+      }
+      return github;
+    }
+
+    // QR Model 2, Version 5-L, byte mode. One block holds 108 data and 26 parity bytes.
+    const QR_SIZE = 37;
+    const QR_DATA_BYTES = 108;
+    const QR_PARITY_BYTES = 26;
+
+    function qrMultiply(a, b) {
+      let product = 0;
+      while (b) {
+        if (b & 1) product ^= a;
+        a <<= 1;
+        if (a & 0x100) a ^= 0x11d;
+        b >>>= 1;
+      }
+      return product;
+    }
+
+    function qrCodewords(bytes) {
+      const bits = [];
+      function appendBits(value, length) {
+        for (let bit = length - 1; bit >= 0; bit--) bits.push((value >>> bit) & 1);
+      }
+      appendBits(4, 4); // Byte mode.
+      appendBits(bytes.length, 8);
+      for (const byte of bytes) appendBits(byte, 8);
+      appendBits(0, 4); // Terminator.
+
+      const words = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        words.push(bits.slice(i, i + 8).reduce((word, bit) => (word << 1) | bit, 0));
+      }
+      for (let pad = 0; words.length < QR_DATA_BYTES; pad++) words.push(pad % 2 ? 0x11 : 0xec);
+
+      // Build the Reed–Solomon generator and divide to obtain the parity bytes.
+      let generator = [1];
+      let rootValue = 1;
+      for (let i = 0; i < QR_PARITY_BYTES; i++) {
+        const previous = generator;
+        generator = [...previous, 0];
+        for (let j = 0; j < previous.length; j++) generator[j + 1] ^= qrMultiply(previous[j], rootValue);
+        rootValue = qrMultiply(rootValue, 2);
+      }
+      const remainder = [...words, ...Array(QR_PARITY_BYTES).fill(0)];
+      for (let i = 0; i < words.length; i++) {
+        const factor = remainder[i];
+        generator.forEach((coefficient, j) => { remainder[i + j] ^= qrMultiply(coefficient, factor); });
+      }
+      return [...words, ...remainder.slice(QR_DATA_BYTES)];
+    }
+
+    function qrMatrix(words) {
+      const modules = Array.from({ length: QR_SIZE }, () => Array(QR_SIZE).fill(null));
+
+      function drawPattern(cx, cy, radius) {
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            const row = modules[cy + dy];
+            const x = cx + dx;
+            if (!row || x < 0 || x >= QR_SIZE) continue;
+            const ring = Math.max(Math.abs(dx), Math.abs(dy));
+            row[x] = radius === 4 ? ring !== 2 && ring !== 4 : ring !== 1;
+          }
+        }
+      }
+
+      drawPattern(3, 3, 4);
+      drawPattern(QR_SIZE - 4, 3, 4);
+      drawPattern(3, QR_SIZE - 4, 4);
+      drawPattern(30, 30, 2);
+      for (let i = 8; i < QR_SIZE - 8; i++) modules[6][i] = modules[i][6] = i % 2 === 0;
+
+      // Format bits for level L and mask 0, stored in two places.
+      const format = 0x77c4;
+      const formatBit = i => Boolean((format >>> i) & 1);
+      for (let i = 0; i < 6; i++) modules[i][8] = formatBit(i);
+      modules[7][8] = formatBit(6);
+      modules[8][8] = formatBit(7);
+      modules[8][7] = formatBit(8);
+      for (let i = 9; i < 15; i++) modules[8][14 - i] = formatBit(i);
+      for (let i = 0; i < 8; i++) modules[8][QR_SIZE - 1 - i] = formatBit(i);
+      for (let i = 8; i < 15; i++) modules[QR_SIZE - 15 + i][8] = formatBit(i);
+      modules[QR_SIZE - 8][8] = true;
+
+      let bit = 0;
+      let upwards = true;
+      for (let right = QR_SIZE - 1; right > 0; right -= 2) {
+        if (right === 6) right--; // Skip the vertical timing pattern.
+        for (let offset = 0; offset < QR_SIZE; offset++) {
+          const y = upwards ? QR_SIZE - 1 - offset : offset;
+          for (const x of [right, right - 1]) {
+            if (modules[y][x] !== null) continue;
+            const value = (words[bit >>> 3] >>> (7 - (bit & 7))) & 1;
+            modules[y][x] = Boolean(value ^ Number((x + y) % 2 === 0));
+            bit++;
+          }
+        }
+        upwards = !upwards;
+      }
+      return modules;
+    }
+
+    function renderShare() {
+      const url = getShareUrl();
+      const link = byId('share-link');
+      const description = byId('share-description');
+      const tile = byId('qr-tile');
+      link.href = url;
+      link.textContent = `Open ${new URL(url).hostname}`;
+      const bytes = encoder.encode(url);
+      if (bytes.length > QR_DATA_BYTES - 2) {
+        tile.hidden = true;
+        description.textContent = 'This URL is too long for the QR code. Use the profile link below.';
+        return;
+      }
+
+      const modules = qrMatrix(qrCodewords(bytes));
+      const quietZone = 4;
+      const dimension = QR_SIZE + 2 * quietZone;
+      const qr = byId('qr');
+      qr.setAttribute('viewBox', `0 0 ${dimension} ${dimension}`);
+      const path = modules.flatMap((row, y) => row.map((dark, x) =>
+        dark ? `M${x + quietZone} ${y + quietZone}h1v1h-1z` : ''
+      )).join('');
+      qr.firstElementChild.setAttribute('d', path);
+      tile.hidden = false;
+      description.textContent = url === github
+        ? 'Scan with your phone’s camera to open GitHub.'
+        : 'Scan with your phone’s camera to open the profile.';
+    }
+
+    renderShare();
+    const card = byId('card');
+    const front = byId('profile-front');
+    const back = byId('profile-back');
+    const shareButton = byId('show-share');
+    const backButton = byId('show-profile');
+
+    function flipCard(flipped) {
+      card.dataset.flipped = String(flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      (flipped ? backButton : shareButton).focus({ preventScroll: true });
+    }
+
+    shareButton.addEventListener('click', () => flipCard(true));
+    backButton.addEventListener('click', () => flipCard(false));
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && card.dataset.flipped === 'true') flipCard(false);
+    });
+  </script>
+</body>
+</html>
