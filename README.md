@@ -2,6 +2,8 @@
 
 A responsive digital business card for Priyanshu Rajput, a software engineer based in Jabalpur, India.
 
+[Live demo](https://priyanshu-profile-card.vercel.app/)
+
 ## Features
 
 - Light and dark themes follow the device preference and remember manual choices.
@@ -23,4 +25,6 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ## Testing
 
-Browser checks over local HTTP covered both themes at 320, 375, 768, and 1440 px, with no horizontal overflow or console errors. Checks also covered keyboard navigation, one project preview at a time, focus return, theme persistence, vCard contents, clipboard feedback and manual fallback, and the QR destination. All three project repositories and the Eventline demo opened. LinkedIn redirected signed-out visitors to its authentication wall.
+- Local and Vercel browser checks passed in both themes at 320, 375, 768, and 1440 px, with no horizontal overflow or console errors. Checks covered keyboard controls, project previews, focus return, and theme persistence.
+- The public production URL returned HTTP 200 without authentication. The downloaded vCard contained the expected name and email, the system clipboard matched the copied address, and the rendered QR decoded to the permanent production URL. A local test with clipboard access blocked verified the manual fallback.
+- All three project repositories and the Eventline demo opened. LinkedIn redirected signed-out visitors to its authentication wall.
